@@ -28,7 +28,8 @@ An allergy-aware skincare ingredient checker built for Indian skin. DermaSafe ch
 | Path | What it is |
 | --- | --- |
 | `index.html` | The case study page |
-| `proto/` | The 45-screen interactive prototype (vanilla HTML, CSS and JS) |
+| `img/` | Product photography used on the case study page |
+| `proto/` | The interactive prototype (vanilla HTML, CSS and JS), with its images in `proto/img/` |
 | `media/` | Prototype walkthrough video (MP4, 1080p) |
 
 Research, the value proposition canvas and first-version screens were designed in Figma. The second version was prototyped in code to test real interactions.

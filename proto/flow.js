@@ -14,23 +14,15 @@ function labelStrip(small) {
 
 /* ================= START ================= */
 reg('login', { title: 'Welcome & sign in', group: 'Start', render: function () {
-  return `<div class="pad" style="padding-top:48px;gap:22px;min-height:100%">
-    <div class="row between">${patchMark(48)}<span class="chip c-ai">${ic('sparkle', 14)}AI-assisted, evidence-informed</span></div>
-    <h1 class="t1" style="font-size:38px">Know what’s going on your skin.</h1>
-    <p class="lead">Check skincare ingredients, spot possible conflicts, and get a personal safety check with the reason behind every answer.</p>
-    <div class="card" style="gap:10px">
-      <span class="small muted">On the label</span>
-      <p class="label-strip" style="font-size:12.5px">Aqua, Glycerin, Niacinamide, <mark>Parfum</mark>, <mark>Linalool</mark>…</p>
-      <div class="well" style="flex-direction:row;align-items:flex-start;gap:12px;background:var(--hl-soft)">
-        <span style="color:var(--pri);margin-top:2px">${ic('sparkle', 18)}</span>
-        <div class="stack" style="gap:4px"><span class="t3">Parfum means added fragrance</span><span class="small muted">It can irritate sensitive skin. We matched it to the itching you described.</span></div>
-      </div>
+  return `<div class="sk">
+    <img class="sk-img" src="img/p-skin.webp" alt="Skincare poster: a radiance glow serum on a cream swirl with a leaf, under the word SKIN">
+    <div class="sk-sheet">
+      <span class="sk-k">DermaSafe · skin check</span>
+      <h1>Know your skin, <em>every day.</em></h1>
+      <p>Every ingredient, checked against you.</p>
+      <button class="sk-btn" data-go="consent">${ic('leaf', 18)}<span>Get started<small>Be kind to your skin</small></span></button>
+      <button class="sk-link" data-act="sheet:signin">I already have an account</button>
     </div>
-    <div class="stack" style="margin-top:auto">
-      ${btn('Get started', 'data-go="consent"')}
-      ${btn('I already have an account', 'data-act="sheet:signin"', 's')}
-    </div>
-    <p class="small muted row" style="align-items:flex-start">${ic('lock', 16)}<span>Your skin data stays private and is never shared without your permission.</span></p>
   </div>`;
 }});
 SHEETS.signin = { label: 'Sign in', render: function () {
@@ -47,13 +39,13 @@ reg('consent', { title: 'Privacy consent', group: 'Start', base: 'login', render
   return `${hdr({})}<div class="pad" style="gap:18px">
     <span class="li-ic" style="width:56px;height:56px;border-radius:18px;background:var(--hl-soft)">${ic('shield', 28)}</span>
     <h1 class="t1">Your data. Your choice.</h1>
-    <p class="lead">We use your information to personalize ingredient and safety checks. You control what we keep and how it’s used.</p>
+    <p class="lead">You decide what we keep.</p>
     <div class="card" style="gap:0;padding:6px 16px">
-      ${sw('personal', 'Personalize my checks', 'Uses your concerns and allergies to match ingredients')}
-      ${sw('history', 'Save my check history', 'Kept on your account so you can look back')}
-      ${sw('research', 'Help improve allergy research', 'Anonymized. Off unless you turn it on')}
+      ${sw('personal', 'Personalize my checks', 'Match to my allergies')}
+      ${sw('history', 'Save my history', 'Look back anytime')}
+      ${sw('research', 'Help allergy research', 'Anonymous · off by default')}
     </div>
-    <div class="well" style="flex-direction:row;gap:10px;align-items:flex-start">${ic('lock', 18)}<span class="small">Your allergy data is never sold. You can download or delete it any time in Profile.</span></div>
+    <div class="well" style="flex-direction:row;gap:10px;align-items:flex-start">${ic('lock', 18)}<span class="small">Never sold. Delete anytime.</span></div>
     ${btn('Continue', 'data-go="concern"')}
     <button class="btn b-t" data-go="trust">Read how we use data</button>
   </div>`;
@@ -62,69 +54,41 @@ reg('consent', { title: 'Privacy consent', group: 'Start', base: 'login', render
 /* ================= HOME (tab) ================= */
 reg('home', { title: 'Home dashboard', group: 'Tabs', tab: 'home', render: function () {
   var appt = S.booked ? `<button class="card" data-go="appointments" style="border:0;text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:12px">${avatar(DOCS[S.doc].ini, DOCS[S.doc].hue)}<span class="li-m"><span class="small muted">Upcoming video consult</span><span class="li-t">${DOCS[S.doc].name}</span><span class="li-s">${S.day} Oct, ${S.slot}</span></span>${ic('right', 18)}</button>` : '';
-  return `<div class="pad" style="padding-top:30px;gap:18px">
-    <div class="row between"><div class="stack" style="gap:2px"><span class="muted">Good morning</span><h1 class="t1" style="font-size:30px">Sarah</h1></div>
-      <button class="ib" data-tab="profile" aria-label="Profile" style="border-radius:16px;background:#C98A6B;color:#fff;font:600 16px var(--f-d)">S</button></div>
-
-    <button class="card" data-act="startCheck" style="border:0;text-align:left;cursor:pointer;background:var(--pri);color:var(--pri-ink);gap:14px;padding:20px;position:relative;overflow:hidden">
-      <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true" style="position:absolute;right:-30px;top:-30px;opacity:.18"><rect x="10" y="10" width="130" height="130" rx="44" fill="none" stroke="currentColor" stroke-width="10"></rect><circle cx="75" cy="75" r="14" fill="currentColor"></circle></svg>
-      <span class="row" style="gap:8px">${ic('scan', 22)}<span style="font:600 13px var(--f-b);opacity:.85">New check</span></span>
-      <span style="font:600 25px/1.15 var(--f-d);letter-spacing:-.02em;max-width:240px">Is this product right for your skin?</span>
-      <span class="row" style="gap:8px;font-weight:600">Scan, snap a label, or search ${ic('right', 18)}</span>
-    </button>
-
+  var CON = [['hydrate', 'Hydrate', 'drop'], ['scent', 'No scent', 'sparkle'], ['calm', 'Calm', 'leaf'], ['barrier', 'Barrier', 'layers'], ['protect', 'Protect', 'shield']];
+  var F = S.focus || { scent: 1 };
+  var CARDS = [['p-detail', 'Face Recovery Cream', 'Northen · today', 'warn', '58 fit', 'redflags', 'Check'], ['p-c2', 'Barrier Cream', 'Luméa · today', 'ok', '86 fit', 'solution', 'Best fit'], ['p-c3', 'Daily Defense SPF 50', 'Last week', 'unk', 'Data missing', 'missing', '']];
+  return `<div class="pad lh">
+    <div class="topbar"><button class="sq" data-tab="profile" aria-label="Menu">${ic('grid', 20)}</button>
+      <div class="logo"><b>DERMASAFE</b><small>Healthy skin. Safe choices.</small></div>
+      <span class="row" style="gap:8px"><button class="sq" data-go="notifications" aria-label="Notifications">${ic('bell', 20)}<i class="bd">2</i></button></span></div>
+    <div class="row" style="gap:10px"><button class="search" data-act="startCheck">${ic('search', 19)}<span>Search or scan a product…</span></button><button class="sq" data-act="startCheck" aria-label="Scan">${ic('scan', 20)}</button></div>
+    <button class="hb" data-act="startCheck"><h2>Your skin, but safer.</h2><p>Scan a label.<br>See what matters.</p><span class="go">Start a check ${ic('right', 15)}</span><span class="dots"><i class="on"></i><i></i><i></i><i></i></span></button>
+    <div class="cc" role="group" aria-label="Your focus">${CON.map(function (c) { return '<button aria-pressed="' + !!F[c[0]] + '" data-act="focus:' + c[0] + '"><i>' + ic(c[2], 24) + '</i>' + c[1] + '</button>'; }).join('')}</div>
     ${appt}
-
-    <div class="card">
-      <div class="row between"><span class="t3">Your concern</span><button class="btn b-t b-sm" style="padding:0 6px" data-go="concern">Update</button></div>
-      <p class="p">“${S.concern}”</p>
-      <div class="row wrap" style="gap:6px">${chip('ai', 'May relate to sensitivity', 'sparkle')}${chip('unk', 'Avoiding fragrance')}</div>
-    </div>
-
-    <div class="card">
-      <span class="t3">Built on trust</span>
-      <div class="stack small" style="gap:9px">
-        <span class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--ok)">${ic('users', 18)}</span>Severity rules reviewed by dermatologists</span>
-        <span class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--ok)">${ic('shield', 18)}</span>Safety checks stay free, always</span>
-        <span class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--ok)">${ic('lock', 18)}</span>No brand can pay to change a score</span>
-      </div>
-      <button class="btn b-t b-sm" style="justify-content:flex-start;padding:0" data-go="methodology">See our methodology</button>
-    </div>
-
-    <button class="card" data-tab="care" style="border:0;text-align:left;cursor:pointer;flex-direction:row;align-items:center;gap:14px">
-      <span class="li-m"><span class="li-t">Need a dermatologist?</span><span class="li-s">Video or in-clinic. Share your analysis in one tap.</span>
-      <span class="row" style="gap:0;margin-top:8px">${['d1', 'd2', 'd3'].map(function (k, i) { return '<span class="avatar" style="width:32px;height:32px;border-radius:11px;font-size:12px;border:2px solid var(--surf);background:' + DOCS[k].hue + (i ? ';margin-left:-8px' : '') + '">' + DOCS[k].ini + '</span>'; }).join('')}<span class="small muted" style="margin-left:8px">3 available today</span></span></span>
-      ${ic('right', 18)}
-    </button>
-
-    <div class="row between"><h2 class="t2">Recent checks</h2><button class="btn b-t b-sm" style="padding:0 6px" data-tab="history">See all</button></div>
-    <div class="card" style="padding:4px 16px">
-      <div class="list">
-        ${li({ go: 'redflags', t: PRODUCT.name, s: 'Today', right: chip('warn', '58', 'alert') })}
-        ${li({ go: 'solution', t: ALT.name, s: 'Today', right: chip('ok', '86', 'check') })}
-        ${li({ go: 'missing', t: 'Daily Gel Sunscreen SPF 50', s: 'Last week', right: chip('unk', 'Data missing', 'help') })}
-      </div>
-    </div>
+    <div class="row between"><h2 class="t2">Recent checks</h2><button class="btn b-t b-sm" style="padding:0 4px;color:var(--ink)" data-tab="history">View all ${ic('right', 16)}</button></div>
+    <div class="pcs">${CARDS.map(function (c, i) { return '<button class="pc" data-go="' + c[5] + '" style="animation-delay:' + (.1 + i * .08) + 's"><div class="pimg ph"><img src="img/' + c[0] + '.webp" alt="">' + (c[6] ? '<span class="tag">' + c[6] + '</span>' : '') + '</div><b>' + c[1] + '</b><span>' + c[2] + '</span><span class="ft">' + chip(c[3], c[4], c[3] === 'ok' ? 'check' : c[3] === 'warn' ? 'alert' : 'help') + '<span class="add">' + ic('plus', 16) + '</span></span></button>'; }).join('')}</div>
+    <button class="rb" data-go="conflict"><b>Check your whole routine</b><span>Find clashes before they happen.</span><span class="go">Add my shelf ${ic('right', 15)}</span></button>
   </div>`;
 }});
+ACTS.focus = function (k) { S.focus = S.focus || { scent: 1 }; S.focus[k] = !S.focus[k]; render(false); toast(S.focus[k] ? 'Added to your focus' : 'Removed from your focus'); };
 
 /* ================= FLOW ================= */
 reg('concern', { title: 'State your concern', group: 'Check flow', base: 'home', render: function () {
   var labels = ['Itching', 'Redness', 'Burning', 'Dryness', 'Acne', 'Rash', 'Sensitivity', 'Dark spots', 'Allergic reaction', 'Other'];
   return `${hdr({ step: 2 })}<div class="pad">
     <h1 class="t1">What are you concerned about?</h1>
-    <p class="lead">Tell us what you’re experiencing, in your own words.</p>
+    <p class="lead">In your own words, or tap below.</p>
     <div class="field"><label for="cn">Describe it</label>
       <div style="position:relative"><textarea class="input" id="cn" rows="4" data-bind="concern" style="padding-right:58px;min-height:120px">${S.concern}</textarea>
       <button class="ib" aria-label="Speak instead of typing" data-act="toast:${encodeURIComponent('Listening… (voice input demo)')}" style="position:absolute;right:8px;bottom:10px;background:var(--ai-bg);color:var(--ai)">${ic('mic')}</button></div>
-      <span class="small muted">Mention when it happens and what you used.</span></div>
+      </div>
     <span class="t3">Or pick what fits</span>
     <div class="row wrap" style="gap:8px" role="group" aria-label="Common concerns">${labels.map(function (l) { var on = !!S.chips[l]; return '<button class="pick" aria-pressed="' + on + '" data-act="chip:' + l + '">' + (on ? ic('check', 16) : '') + l + '</button>'; }).join('')}</div>
     <div class="well" style="background:var(--ai-bg);color:var(--ai)">
       <span class="row small" style="gap:8px;font-weight:600">${ic('sparkle', 16)}Live interpretation</span>
-      <span class="small" style="color:var(--ink)">This may be related to <b>skin sensitivity or irritation</b>. We’ll check fragrance, acids and common allergens first.</span>
+      <span class="small" style="color:var(--ink)">Looks like <b>sensitivity</b>. We’ll check fragrance and acids first.</span>
     </div>
-    <p class="small muted row" style="align-items:flex-start">${ic('info', 16)}<span>We don’t diagnose. We use this to check ingredients against what you feel.</span></p>
+    <span class="chip c-unk" style="align-self:flex-start">${ic('info', 14)}Not a diagnosis</span>
     ${btn('Continue', 'data-go="concernAI"')}
   </div>`;
 }});
@@ -142,9 +106,8 @@ reg('concernAI', { title: 'Concern: AI interpretation', group: 'Check flow', bas
         <div class="row between well" style="flex-direction:row;padding:12px"><span class="li-t">Skin sensitivity or irritation</span>${chip('ai', 'Most likely')}</div>
         <div class="row between well" style="flex-direction:row;padding:12px"><span class="li-t">A reaction to one ingredient</span>${chip('unk', 'Possible')}</div>
       </div>
-      <span class="small muted">We’ll look closely at fragrance, exfoliating acids, common allergens and your current routine.</span>
     </div>
-    <div class="well" style="background:var(--warn-bg);color:var(--warn);flex-direction:row;gap:10px;align-items:flex-start">${ic('alert', 18)}<span class="small">Swelling, blisters or trouble breathing? Stop using the product and get medical help now.</span></div>
+    <div class="well" style="background:var(--warn-bg);color:var(--warn);flex-direction:row;gap:10px;align-items:flex-start">${ic('alert', 18)}<span class="small">Swelling or trouble breathing? Get help now.</span></div>
     ${btn('Looks right, add a product', 'data-go="add"')}
     ${btn('Edit what I said', 'data-back', 's')}
   </div>`;
@@ -152,9 +115,9 @@ reg('concernAI', { title: 'Concern: AI interpretation', group: 'Check flow', bas
 
 reg('add', { title: 'Add product: scan, photo, search', group: 'Check flow', base: 'home', render: function () {
   var body;
-  if (S.addMode === 'barcode') body = `<div class="vf" role="img" aria-label="Camera viewfinder scanning a barcode">
-      <div class="frame"><span class="c" style="top:0;left:0;border-width:4px 0 0 4px;border-radius:14px 0 0 0"></span><span class="c" style="top:0;right:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0"></span><span class="c" style="bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 14px"></span><span class="c" style="bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 14px 0"></span>
-      <div class="bars">${[3, 6, 2, 4, 8, 2, 5, 3, 7, 2, 4, 6, 2, 5, 3, 8, 2, 4].map(function (w) { return '<i style="width:' + w + 'px"></i>'; }).join('')}</div><span class="laser"></span></div>
+  if (S.addMode === 'barcode') body = `<div class="vf" role="img" aria-label="Camera viewfinder scanning a product">
+      <div class="frame" style="z-index:2"><span class="c" style="top:0;left:0;border-width:4px 0 0 4px;border-radius:14px 0 0 0"></span><span class="c" style="top:0;right:0;border-width:4px 4px 0 0;border-radius:0 14px 0 0"></span><span class="c" style="bottom:0;left:0;border-width:0 0 4px 4px;border-radius:0 0 0 14px"></span><span class="c" style="bottom:0;right:0;border-width:0 4px 4px 0;border-radius:0 0 14px 0"></span>
+<span class="laser"></span></div><span class="cam" aria-hidden="true"></span>
       <span class="chip c-ok" style="position:absolute;bottom:16px">${ic('check', 14)}Barcode detected</span></div>
       <p class="small muted">Hold the barcode inside the frame. We then match it to the ingredient label.</p>`;
   else if (S.addMode === 'photo') body = `<div class="vf" role="img" aria-label="Camera framing an ingredient label"><div style="width:250px;height:170px;border:2px dashed var(--hl);border-radius:16px;display:grid;place-items:center;padding:16px"><p class="label-strip" style="color:#E9D6CC;font-size:10.5px;line-height:1.8;text-align:center">AQUA, GLYCERIN, NIACINAMIDE, CETEARYL ALCOHOL, CERAMIDE NP, PARFUM…</p></div>
@@ -176,26 +139,39 @@ reg('add', { title: 'Add product: scan, photo, search', group: 'Check flow', bas
 }});
 
 reg('found', { title: 'Product found', group: 'Check flow', base: 'home', render: function () {
-  return `${hdr({ step: 3 })}<div class="pad">
-    <span class="chip c-ok" style="align-self:flex-start" role="status">${ic('check', 14)}Product found</span>
-    <div class="card" style="flex-direction:row;gap:16px;align-items:center">${productArt(92, 112)}
-      <div class="stack" style="gap:4px"><span class="small muted">${PRODUCT.brand}</span><h1 class="t2" style="font-size:21px">${PRODUCT.name}</h1><span class="small muted">${PRODUCT.cat}, ${PRODUCT.size}</span></div></div>
-    <div class="grid3">
-      <div class="well num" style="align-items:center;gap:2px;padding:12px 6px"><b style="font:700 22px var(--f-d)">12</b><span class="small muted">ingredients</span></div>
-      <div class="well num" style="align-items:center;gap:2px;padding:12px 6px;background:var(--hl-soft)"><b style="font:700 22px var(--f-d);color:var(--pri)">3</b><span class="small muted">to review</span></div>
-      <div class="well" style="align-items:center;gap:2px;padding:12px 6px"><b style="font:700 18px/1.35 var(--f-d)">Label</b><span class="small muted">source</span></div>
+  return `<div class="pd">
+    <div class="pd-top"><button class="gl" data-back aria-label="Back">${ic('left', 20)}</button><span>Product detail</span><button class="gl ${S.fav ? 'on' : ''}" data-act="fav" aria-label="Save">${ic('heart', 18)}</button></div>
+    <div class="pd-img" role="img" aria-label="${PRODUCT.brand} ${PRODUCT.name} jar on moss"></div>
+    <div class="pd-card">
+      <h1>${PRODUCT.name}</h1><span class="pd-s">${PRODUCT.brand} · ${PRODUCT.size}</span>
+      <div class="pd-step"><span class="c">12</span><span class="m">ingredients · <b>3</b> to review</span><span class="c hl">3</span></div>
+      <span class="pd-s">Label source</span><b class="pd-big">Verified</b>
+      <div class="swipe" data-to="analyzing"><button class="knob" aria-label="Swipe or tap to analyze ingredients" data-go="analyzing">${ic('scan', 20)}</button><span class="lbl">Swipe to analyze <i>››</i></span><span class="end">${ic('sparkle', 18)}</span></div>
+      <button class="pd-link" data-act="sheet:verify">What does “verified” mean?</button>
     </div>
-    <div class="card" style="gap:0">
-      <span class="t3" style="padding-bottom:10px">Where this data comes from</span>
-      <div class="kv"><span>Product details</span>${src('v')}</div>
-      <div class="kv"><span>Ingredient list</span>${src('l')}</div>
-      <div class="kv"><span>Formula date</span>${src('x')}</div>
-      <button class="btn b-t b-sm" style="justify-content:flex-start;padding:10px 0 0" data-act="sheet:verify">What does “verified” mean?</button>
-    </div>
-    ${btn('Analyze ingredients', 'data-go="analyzing"')}
-    ${btn('Not this product', 'data-back', 's')}
   </div>`;
 }});
+ACTS.fav = function () { S.fav = !S.fav; render(false); toast(S.fav ? 'Saved to your list' : 'Removed from your list'); };
+(function () {
+  var drag = null;
+  document.addEventListener('pointerdown', function (e) {
+    var k = e.target.closest && e.target.closest('.swipe .knob'); if (!k) return;
+    var bar = k.parentNode, max = bar.clientWidth - k.offsetWidth - 8;
+    drag = { k: k, bar: bar, x0: e.clientX, max: max, moved: false }; k.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!drag) return; var dx = Math.max(0, Math.min(drag.max, e.clientX - drag.x0)); if (dx > 4) drag.moved = true;
+    drag.k.style.transform = 'translateX(' + dx + 'px)'; drag.bar.style.setProperty('--p', dx / drag.max);
+  });
+  document.addEventListener('pointerup', function () {
+    if (!drag) return; var d = drag; drag = null;
+    var p = parseFloat(d.bar.style.getPropertyValue('--p') || 0);
+    if (!d.moved) return; // a plain tap falls through to data-go
+    if (p > .7) { d.k.style.transform = 'translateX(' + d.max + 'px)'; setTimeout(function () { go(d.bar.getAttribute('data-to')); }, 180); }
+    else { d.k.style.transition = 'transform .3s'; d.k.style.transform = ''; d.bar.style.setProperty('--p', 0); setTimeout(function () { d.k.style.transition = ''; }, 320); }
+  });
+  document.addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('.swipe .knob'); if (k && k.style.transform && k.style.transform !== 'translateX(0px)') { e.stopPropagation(); } }, true);
+})();
 SHEETS.verify = { label: 'What verified means', render: function () {
   return `<h2 class="t2">What “verified” means</h2>
     <div class="stack">
@@ -232,7 +208,7 @@ reg('ingredients', { title: 'Ingredient list', group: 'Check flow', base: 'home'
   var list = INGS.filter(function (i) { return f === 'all' || (f === 'review' ? (i.flag) : !i.flag); });
   return `${hdr({ step: 4 })}<div class="pad">
     <h1 class="t1">What’s inside this product?</h1>
-    <div class="card" style="gap:8px">${labelStrip(true)}<span class="small muted">Highlighted ingredients are worth a closer look for you.</span></div>
+    <div class="card" style="gap:8px">${labelStrip(true)}<span class="small muted">Tap any ingredient to learn more.</span></div>
     ${segc('ingFilter', [['all', 'All 12'], ['review', 'To review 3'], ['fine', 'Fine 9']])}
     <div class="stack">
       ${list.map(function (i) {
@@ -246,7 +222,7 @@ reg('ingredients', { title: 'Ingredient list', group: 'Check flow', base: 'home'
         </div>`;
       }).join('')}
     </div>
-    <button class="well" data-go="advisors" style="border:0;cursor:pointer;flex-direction:row;align-items:center;gap:10px;text-align:left;color:inherit">${ic('users', 18)}<span class="small">Severity rules reviewed by our clinical advisors</span>${ic('right', 16)}</button>
+    <button class="well" data-go="advisors" style="border:0;cursor:pointer;flex-direction:row;align-items:center;gap:10px;text-align:left;color:inherit">${ic('users', 18)}<span class="small">Rules reviewed by dermatologists</span>${ic('right', 16)}</button>
     ${btn('Review 3 ingredients', 'data-go="redflags"')}
   </div>`;
 }});
@@ -276,12 +252,11 @@ reg('redflags', { title: 'AI-reviewed red flags', group: 'Results', base: 'home'
   var o = !!S.flagOpen.f1;
   return `${hdr({ step: 5 })}<div class="pad">
     <h1 class="t1">We found something worth checking.</h1>
-    <p class="lead">A product-safety signal based on your information and the ingredient data. Not a diagnosis.</p>
+    <p class="lead">A safety signal, not a diagnosis.</p>
     <div class="card edge-warn" style="gap:14px">
       <div class="row between"><span class="small muted">Flag 1 of 2</span>${status('mod')}</div>
       <div><h2 class="t2" style="font-size:23px">Fragrance</h2><span class="muted small">Parfum and Linalool</span></div>
-      <div class="stack" style="gap:4px"><span class="t3">Why it matters</span><p class="p">Fragrance ingredients can trigger irritation or sensitivity in some people.</p></div>
-      <div class="stack" style="gap:4px"><span class="t3">Why you’re seeing this</span><p class="p">You said your skin gets itchy after some moisturizers. This one contains fragrance.</p></div>
+      <div class="row wrap" style="gap:6px">${chip('warn', 'Matches your itching', 'alert')}${chip('unk', 'Common irritant')}</div>
       <div class="grid3">
         <div class="well" style="padding:10px;gap:2px"><span class="small muted">Risk</span><b style="color:var(--warn)">Moderate</b></div>
         <div class="well" style="padding:10px;gap:2px"><span class="small muted">Confidence</span><b>High</b></div>
@@ -301,8 +276,8 @@ reg('redflags', { title: 'AI-reviewed red flags', group: 'Results', base: 'home'
       <div class="grid2"><button class="btn b-s b-sm" style="width:100%" data-act="sheet:flagWrong">${ic('flag', 16)}Flag as wrong</button><button class="btn b-s b-sm" style="width:100%" data-go="find">${ic('steth', 16)}Ask a dermatologist</button></div>
     </div>
     <button class="card" data-go="conflict" style="border:0;text-align:left;cursor:pointer;color:inherit;flex-direction:row;align-items:center;gap:12px">
-      <span class="li-m"><span class="small muted">Flag 2 of 2</span><span class="li-t">Lactic Acid</span><span class="li-s">Low risk alone. We check it against your routine next.</span></span>${status('routine')}</button>
-    <div class="well" style="flex-direction:row;gap:10px;align-items:flex-start">${ic('info', 18)}<span class="small">Itchy right now? Stop using the product and rinse with cool water. See a doctor if it spreads or swells.</span></div>
+      <span class="li-m"><span class="small muted">Flag 2 of 2</span><span class="li-t">Lactic Acid</span><span class="li-s">Fine alone · clashes with retinol</span></span>${status('routine')}</button>
+    <div class="well" style="flex-direction:row;gap:10px;align-items:center">${ic('info', 18)}<span class="small">Itchy now? Rinse with cool water.</span></div>
     ${btn('Check product safety', 'data-go="conflict"')}
     ${btn('View ingredient details', 'data-go="ingredients"', 's')}
   </div>`;
@@ -327,11 +302,10 @@ reg('conflict', { title: 'Conflict detection', group: 'Results', base: 'home', r
         <span style="font:700 22px var(--f-d);color:var(--pri)" aria-hidden="true">+</span>
         <div class="well" style="flex:1;gap:2px;padding:12px;background:var(--hl-soft)"><span class="small muted">Your serum</span><b style="font:600 17px var(--f-d)">Retinol</b></div>
       </div>
-      <p class="p">Using these together may raise the chance of irritation for sensitive skin.</p>
-      <div class="well"><span class="t3">Why this matters</span><span class="small">Both speed up skin renewal. Together they can leave skin drier and more reactive, which could add to the itching.</span></div>
+      <p class="p">Together they can dry and irritate skin.</p>
     </div>
     <div class="card"><span class="t3">What you can do</span>
-      <ol class="stack small" style="margin:0;padding-left:20px;gap:8px"><li>Use this moisturizer in the morning only.</li><li>Keep retinol for night, on its own.</li><li>Patch test first: a little on your inner arm for 48 hours.</li></ol></div>
+      <div class="row wrap" style="gap:6px">${chip('pri', '☀ This in the morning')}${chip('pri', '☾ Retinol at night')}${chip('pri', '48h patch test')}</div></div>
     <div class="card" style="flex-direction:row;align-items:center;gap:10px;padding:12px 16px">${chip('ok', 'No conflict', 'check')}<span class="small">with your gentle cleanser</span></div>
     ${btn('See my safety score', 'data-go="score"')}
   </div>`;
@@ -340,7 +314,7 @@ reg('conflict', { title: 'Conflict detection', group: 'Results', base: 'home', r
 function scoreView(low) {
   var val = low ? 61 : 58;
   return `${hdr({ step: 6 })}<div class="pad">
-    <h1 class="t1">How well does this product fit your needs?</h1>
+    <h1 class="t1">Your fit score</h1>
     ${low ? `<div class="card edge-warn" style="background:var(--warn-bg)"><span class="row t3" style="color:var(--warn)">${ic('alert', 18)}We’re not confident enough to give a strong answer</span><span class="small">2 ingredients couldn’t be identified, so this score could be off by up to 9 points.</span><div class="grid2"><button class="btn b-s b-sm" style="width:100%" data-go="ingredients">Review ingredients</button><button class="btn b-p b-sm" style="width:100%" data-go="find">Ask a dermatologist</button></div></div>` : ''}
     <div class="patch" role="img" aria-label="Fit score ${val} out of 100, ${low ? 'low confidence' : 'use with caution'}">
       <svg width="220" height="220" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--hl)"></stop><stop offset="1" stop-color="var(--pri)"></stop></linearGradient></defs>
@@ -364,23 +338,22 @@ ENTER.score = animatePatch;
 
 reg('solution', { title: 'Solution & confidence', group: 'Results', base: 'home', render: function () {
   return `${hdr({ step: 7 })}<div class="pad">
-    <h1 class="t1">Here’s what we’d recommend.</h1>
-    <p class="lead">For itchy, sensitive skin on retinol, a fragrance-free moisturizer without acids fits better.</p>
+    <h1 class="t1">A better fit</h1>
+    <p class="lead">Fragrance-free, acid-free, made for you.</p>
     <div class="card edge-ok" style="gap:14px">
       <div class="row between">${chip('ok', 'Better fit for your concern', 'check')}<span class="num" style="font:700 22px var(--f-d);color:var(--ok)">${ALT.score}</span></div>
       <div class="row" style="gap:14px">${productArt(64, 76, 'var(--ok)')}<div class="stack" style="gap:2px"><span class="small muted">${ALT.brand}</span><span class="t2">${ALT.name}</span></div></div>
       <div class="stack small" style="gap:8px"><span class="t3">Why we recommend this</span>
-        ${['No fragrance or fragrance allergens', 'No acids, so it’s safe with your retinol', 'Ceramides to calm and repair the barrier', 'Ingredient data verified from the label'].map(function (r) { return '<span class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--ok)">' + ic('check', 16) + '</span>' + r + '</span>'; }).join('')}</div>
+        ${['No fragrance', 'Safe with retinol', 'Calms the barrier', 'Label verified'].map(function (r) { return '<span class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--ok)">' + ic('check', 16) + '</span>' + r + '</span>'; }).join('')}</div>
       <span class="small muted">Not sponsored. Ranked only on fit for you.</span>
     </div>
     <div class="card">
       <div class="row between"><span class="t3">Confidence</span>${chip('ok', 'High', 'shield')}</div>
       <div class="grid2" style="gap:6px">${[['Ingredient data', 'Verified', 1], ['Your concern', 'Clear', 1], ['Safety evidence', 'Documented', 1], ['Amounts', 'Not disclosed', 0]].map(function (c) { return '<div class="row small" style="gap:6px;color:' + (c[2] ? 'var(--ok)' : 'var(--ink2)') + '">' + ic(c[2] ? 'check' : 'minusc', 16) + '<span style="color:var(--ink)">' + c[0] + ': <b>' + c[1] + '</b></span></div>'; }).join('')}</div>
-      <span class="small muted">Based on verified ingredient information, your reported concern, and available safety data.</span>
     </div>
     <div class="card" style="box-shadow:inset 0 0 0 1.5px var(--ai-bg),var(--shadow);gap:10px">
       ${chip('ai', 'AI insight', 'sparkle')}
-      <p class="p">You mentioned itching and sensitivity. We found fragrance in your product, which irritates some sensitive users, and an acid that clashes with your retinol.</p>
+      <p class="p">Fragrance + an acid that clashes with your retinol.</p>
       <div class="kv small"><span class="muted">Data used</span><span>Label, ingredient database, your concern</span></div>
       <div class="kv small"><span class="muted">Next step</span><span>Patch test the alternative for 48 hours</span></div>
     </div>
@@ -455,3 +428,4 @@ reg('history', { title: 'Analysis history', group: 'Tabs', tab: 'history', rende
     ${items.map(function (g) { return '<span class="t3">' + g[0] + '</span><div class="card" style="padding:4px 16px"><div class="list">' + g[1].map(function (i) { return li({ go: i[0], t: i[1], right: i[2] }); }).join('') + '</div></div>'; }).join('')}
   </div>`;
 }});
+

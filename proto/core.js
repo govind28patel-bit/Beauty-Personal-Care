@@ -18,6 +18,8 @@ var S = {
 
 /* ---------- icons ---------- */
 var ICONS = {
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  drop: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
   left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
@@ -108,14 +110,16 @@ function opt(key, val, title, desc, icon) {
 }
 function patchMark(size) { size = size || 40; return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="12" fill="var(--pri)"></rect><rect x="11" y="11" width="18" height="18" rx="6" fill="none" stroke="var(--pri-ink)" stroke-width="2.4"></rect><circle cx="20" cy="20" r="3" fill="var(--hl)"></circle></svg>'; }
 function productArt(w, h, tone) {
-  return '<div class="empty-img" style="width:' + w + 'px;height:' + h + 'px;flex:none"><svg width="' + Math.round(w * .42) + '" height="' + Math.round(h * .7) + '" viewBox="0 0 40 70" aria-hidden="true"><rect x="14" y="0" width="12" height="8" rx="2" fill="var(--ink2)" opacity=".5"></rect><rect x="9" y="7" width="22" height="9" rx="3" fill="var(--ink2)" opacity=".35"></rect><rect x="4" y="15" width="32" height="54" rx="9" fill="var(--surf)" stroke="var(--line)" stroke-width="1.5"></rect><rect x="11" y="36" width="18" height="3" rx="1.5" fill="' + (tone || 'var(--pri)') + '"></rect><rect x="13" y="43" width="14" height="2" rx="1" fill="var(--line)"></rect></svg></div>';
+  var src = tone === 'var(--ok)' ? 'p-barrier' : tone === 'var(--ink2)' ? 'p-spf2' : 'p-jar';
+  return '<div class="pimg ph" style="width:' + w + 'px;height:' + h + 'px"><img src="img/' + src + '.webp" alt="" loading="lazy"></div>';
 }
+var LEAF = '<svg viewBox="0 0 200 220" aria-hidden="true"><g fill="none" stroke="#3C5230" stroke-width="2"><path d="M100 220C98 160 92 110 60 40"/></g>' + [[86,180,-50],[84,150,40],[80,120,-55],[76,95,35],[70,70,-60],[64,52,30]].map(function (l, i) { return '<path d="M0 0C18-8 50-6 70 0C50 6 18 8 0 0Z" fill="' + ['#6F8A4A', '#88A25E', '#5E7A3E', '#9CB173', '#6F8A4A', '#88A25E'][i] + '" transform="translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[2] + ')"/>'; }).join('') + '</svg>';
 function avatar(initials, hue) { return '<span class="avatar" style="background:' + hue + '">' + initials + '</span>'; }
 function stars(r) { return '<span class="row small" style="gap:4px;color:var(--warn)"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor">' + ICONS.star + '</svg><b class="num" style="color:var(--ink)">' + r + '</b></span>'; }
 
 /* ---------- data (examples) ---------- */
-var PRODUCT = { name: 'Hydrating Face Moisturizer', brand: 'Lumea Skin', size: '50 ml', cat: 'Face moisturizer' };
-var ALT = { name: 'Gentle Barrier Cream', brand: 'Calmwell', size: '50 ml', score: 86 };
+var PRODUCT = { name: 'Face Recovery Cream', brand: 'Northen', size: '50 ml / 1.7 fl oz', cat: 'Face moisturizer' };
+var ALT = { name: 'Barrier Cream', brand: 'Luméa', size: '50 ml', score: 86 };
 var INGS = [
   { id: 'aqua', inci: 'Aqua', plain: 'Water', purpose: 'Base of the formula', st: 'fine' },
   { id: 'glycerin', inci: 'Glycerin', plain: 'Glycerin', purpose: 'Draws moisture into skin', st: 'fine', note: 'One of the most tolerated moisturizing ingredients.' },
@@ -156,8 +160,9 @@ function render(top) {
   var old = app.querySelector('.scroll');
   var pos = old ? old.scrollTop : 0;
   var sheet = S.sheet && SHEETS[S.sheet] ? '<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + (SHEETS[S.sheet].label || 'Details') + '"><span class="grab" aria-hidden="true"></span>' + SHEETS[S.sheet].render() + '</div>' : '';
-  app.innerHTML = '<div class="scroll" id="scroller">' + d.render() + '</div>' + (d.tab ? tabbar(d.tab) : '') + sheet + '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
-  if (S.mode === 'system') app.removeAttribute('data-mode'); else app.setAttribute('data-mode', S.mode);
+  app.innerHTML = statusBar() + '<div class="scroll" id="scroller">' + d.render() + '</div>' + (d.tab ? tabbar(d.tab) : '') + sheet + '<div class="toast" id="toast" role="status" aria-live="polite"></div><span class="homebar" aria-hidden="true"></span>';
+  app.classList.toggle('bleed', !!d.bleed); app.classList.toggle('sb-light', d.sb === 'light'); app.classList.toggle('has-tab', !!d.tab);
+  app.removeAttribute('data-mode');
   app.setAttribute('data-text', S.text);
   app.setAttribute('data-rm', S.rm ? 'on' : 'off');
   var sc = app.querySelector('.scroll');
@@ -166,6 +171,9 @@ function render(top) {
   if (d.after) d.after();
   syncIndex();
   if (S.sheet) { var f = app.querySelector('.sheet button, .sheet input'); if (f) f.focus({ preventScroll: true }); }
+}
+function statusBar() {
+  return '<div class="sbar" aria-hidden="true"><b>9:41</b><span class="isl"></span><span class="sic"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 10.4 9a3.4 3.4 0 0 0-4.8 0zM3.6 6.9a6.2 6.2 0 0 1 8.8 0l1.5-1.5a8.3 8.3 0 0 0-11.8 0zM.6 3.9a10.5 10.5 0 0 1 14.8 0L16 3.3A11.4 11.4 0 0 0 0 3.3z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.5-1 1.5-2s-.7-1.7-1.5-2z" opacity=".45"/></svg></span></div>';
 }
 function tabbar(active) {
   var items = [['home', 'Home', 'home'], ['history', 'History', 'clock'], ['add', 'Check', 'scan'], ['care', 'Doctors', 'steth'], ['profile', 'Profile', 'user']];
@@ -220,7 +228,7 @@ function buildIndex() {
   });
   idx.innerHTML = html; sel.innerHTML = opts;
   sel.addEventListener('change', function () { jump(sel.value); });
-  var mc = document.getElementById('modeCtl');
+  var mc = document.getElementById('modeCtl'); if (!mc) return;
   function drawMode() { mc.innerHTML = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'System', 'monitor']].map(function (m) { return '<button aria-pressed="' + (S.mode === m[0]) + '" data-mode="' + m[0] + '">' + ic(m[2], 16) + m[1] + '</button>'; }).join(''); }
   drawMode();
   mc.addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (!b) return; S.mode = b.getAttribute('data-mode'); drawMode(); render(false); });

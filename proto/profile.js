@@ -16,7 +16,7 @@ reg('profile', { title: 'Profile', group: 'Tabs', tab: 'profile', render: functi
     <span class="t3">Settings</span>
     <div class="card" style="padding:4px 16px"><div class="list">
       ${li({ icon: 'lock', go: 'privacy', t: 'Privacy & data' })}
-      ${li({ icon: 'moon', go: 'appearance', t: 'Appearance', s: { light: 'Light', dark: 'Dark', system: 'Match system' }[S.mode] })}
+      ${li({ icon: 'type', go: 'accessibility', t: 'Text & motion', s: 'Size, reduced motion' })}
       ${li({ icon: 'bell', go: 'notifications', t: 'Notifications' })}
       ${li({ icon: 'type', go: 'accessibility', t: 'Accessibility' })}
       ${li({ icon: 'gem', go: 'subscription', t: 'Plan & billing', s: 'Safety checks are free forever' })}
