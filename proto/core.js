@@ -161,7 +161,7 @@ function render(top) {
   var pos = old ? old.scrollTop : 0;
   var sheet = S.sheet && SHEETS[S.sheet] ? '<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + (SHEETS[S.sheet].label || 'Details') + '"><span class="grab" aria-hidden="true"></span>' + SHEETS[S.sheet].render() + '</div>' : '';
   app.innerHTML = statusBar() + '<div class="scroll" id="scroller">' + d.render() + '</div>' + (d.tab ? tabbar(d.tab) : '') + sheet + '<div class="toast" id="toast" role="status" aria-live="polite"></div><span class="homebar" aria-hidden="true"></span>';
-  app.classList.toggle('bleed', !!d.bleed); app.classList.toggle('sb-light', d.sb === 'light'); app.classList.toggle('has-tab', !!d.tab);
+  var bl = typeof d.bleed === 'function' ? d.bleed() : d.bleed, sbv = typeof d.sb === 'function' ? d.sb() : d.sb; app.classList.toggle('bleed', !!bl); app.classList.toggle('sb-light', sbv === 'light'); app.classList.toggle('has-tab', !!d.tab);
   app.removeAttribute('data-mode');
   app.setAttribute('data-text', S.text);
   app.setAttribute('data-rm', S.rm ? 'on' : 'off');
@@ -179,8 +179,8 @@ function tabbar(active) {
   var items = [['home', 'Home', 'home'], ['history', 'History', 'clock'], ['add', 'Check', 'scan'], ['care', 'Doctors', 'steth'], ['profile', 'Profile', 'user']];
   return '<nav class="tabbar" aria-label="Main">' + items.map(function (it) {
     var cur = active === it[0] ? ' aria-current="page"' : '';
-    if (it[0] === 'add') return '<button data-act="startCheck"' + cur + '><span class="box">' + ic('scan', 24) + '</span>' + it[1] + '</button>';
-    return '<button data-tab="' + it[0] + '"' + cur + '>' + ic(it[2], 22) + it[1] + '</button>';
+    var act = it[0] === 'add' ? 'data-act="startCheck"' : 'data-tab="' + it[0] + '"';
+    return '<button ' + act + cur + ' aria-label="' + it[1] + '">' + ic(it[2], 20) + '<span class="tl">' + it[1] + '</span></button>';
   }).join('') + '</nav>';
 }
 function toast(msg) {

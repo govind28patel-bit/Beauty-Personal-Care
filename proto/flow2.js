@@ -7,7 +7,7 @@ function cimg(name) { for (var i = 0; i < CONCERNS.length; i++) if (CONCERNS[i][
 
 /* ================= ONBOARDING / LOGIN ================= */
 S.ob = 0;
-re('login', { bleed: false, render: function () {
+re('login', { bleed: function () { return true; }, sb: function () { return S.ob === 1 ? '' : 'light'; }, render: function () {
   var n = S.ob;
   var slides = [
     `<div class="ob-s ob-splash"><span class="mark">${ic('leaf', 28)}</span><h1>DermaSafe</h1><p>Check · Understand · Choose</p>
@@ -17,6 +17,28 @@ re('login', { bleed: false, render: function () {
     `<div class="ob-s"><span class="k">Step 2 · Match</span><h1>Checked against <em style="font-style:italic">you.</em></h1><p>Your allergies, your routine, one clear answer.</p>
       <div class="ob-ph"><img src="img/ob-serum.webp" alt="An amber serum bottle with a dropper on sand"><span class="ob-tag"><i>${ic('check', 14)}</i>Fit score 86 · Safe for you</span></div></div>`
   ];
+  if (n === 0) return `<div class="glw"><img src="img/glow.webp" alt="A woman with cream on her cheek holding half an orange"><div class="glw-b">
+      <h1>Know Your Skin,<br>Check Simple</h1>
+      <p>Your personal skin-safety assistant. Scan a label, see what fits your skin.</p>
+      <button class="glw-go" data-act="obGo:1">Get started<i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></button>
+      <button class="linkb" style="color:#fff" data-act="sheet:signin">I already have an account</button></div></div>`;
+  var nextI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var dots = '<div class="ob-dots dk">' + [0, 1, 2].map(function (i) { return '<i class="' + (i === n ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+  if (n === 1) return `<div class="dt">
+    <div class="dt-top"><button data-act="obGo:0" aria-label="Back">${ic('left', 18)}</button><span>How it works</span><button data-act="obGo:2" aria-label="Skip" class="sk">Skip</button></div>
+    <div class="dt-ph"><img src="img/ob-centella.webp" alt="A jar of calming pads with a golden splash"></div>
+    ${dots}
+    <div class="dt-b"><div class="row between"><div class="row" style="gap:6px"><span class="pl">Step 1</span><span class="pl">Scan</span></div><span class="rt">${ic('star', 15)} 5 sec</span></div>
+      <h1>Scan any label</h1><p>We read every ingredient on the pack, even the ones hidden under other names.</p>
+      <div class="dt-ft"><div><small>Ingredients read</small><b>12 / 12</b></div><button class="dt-go" data-act="obGo:2">Next<i>${nextI}</i></button></div></div>
+  </div>`;
+  if (n === 2) return `<div class="fl"><img src="img/ob-flourish.webp" alt="A woman holding a serum bottle and dropper">
+    <div class="fl-top"><button data-act="obGo:1" aria-label="Back">${ic('left', 18)}</button><span class="who"><img src="img/mv-ava.webp" alt=""><span><b>DermaSafe AI</b><small>Step 2 · Match</small></span></span></div>
+    <div class="fl-side"><button aria-label="Save" data-act="toast:${encodeURIComponent('Saved')}">${ic('bookmark', 18)}</button><button aria-label="Share" data-act="toast:${encodeURIComponent('Share link copied')}">${ic('send', 18)}</button><button aria-label="Like" data-act="toast:${encodeURIComponent('♥')}">${ic('heart', 18)}<em>74</em></button></div>
+    <div class="fl-b"><h1>Checked<br>Against You!</h1><p>Your allergies, your routine, one clear answer for every product.</p>
+      <div class="fl-line"><i></i></div>
+      <div class="fl-ft"><span class="th"><img src="img/ob-serum.webp" alt=""></span><span class="nm"><b>Facial Serum</b><small>Fit score · safe for you</small></span><b class="sc">86</b><button data-go="consent">Start</button></div></div>
+  </div>`;
   return `<div class="ob">${n > 0 ? '<button class="ob-skip" data-act="obGo:2">Skip</button>' : ''}
     <div class="ob-track" style="transform:translateX(${-n * 100}%)">${slides.join('')}</div>
     <div class="ob-ft"><div class="ob-dots" role="img" aria-label="Slide ${n + 1} of 3">${[0, 1, 2].map(function (i) { return '<i class="' + (i === n ? 'on' : '') + '"></i>'; }).join('')}</div>
@@ -37,23 +59,24 @@ ACTS.obGo = function (n) { S.ob = +n; render(false); };
 
 /* ================= HOME ================= */
 re('home', { render: function () {
-  var F = S.focus || { scent: 1 };
-  var FOC = [['scent', 'No scent', 'cn-sens'], ['calm', 'Calm', 'cn-red'], ['hydrate', 'Hydrate', 'cn-dry'], ['clear', 'Clear', 'cn-acne'], ['even', 'Even tone', 'cn-spots']];
-  var CARDS = [['nt-sq', 0, 'Face Recovery Cream', 58, 'warn', 'redflags'], ['alt-barrier', 0, 'Barrier Cream', 86, 'ok', 'solution'], ['alt-spf', 0, 'Daily SPF 50', '?', 'unk', 'missing']];
-  var appt = S.booked ? `<button class="tip" data-go="appointments"><span class="ic2">${ic('video', 20)}</span><span style="flex:1"><b>${DOCS[S.doc].name}</b><span>${S.day} Oct · ${S.slot}</span></span>${ic('right', 18)}</button>` : '';
-  return `<div class="hm">
-    <div class="hm-top"><button class="ib" data-tab="profile" aria-label="Menu">${ic('grid', 22)}</button><button class="ib bel" data-go="notifications" aria-label="Notifications, 2 new">${ic('bell', 22)}</button></div>
-    <div><p class="hm-hi">Hello, <b>Sarah</b> 👋</p><h1>Check before<br>you apply.</h1></div>
-    <button class="srch" data-act="startCheck">${ic('search', 19)}<span>Search a product…</span><i>${ic('scan', 18)}</i></button>
-    <button class="promo" data-act="startCheck"><span class="tx"><small>Your skin profile</small><h3>3 allergens<br>on watch</h3><span class="go">Scan now ${ic('right', 14)}</span></span><span class="ph"><img src="img/hm-woman.webp" alt=""></span><span class="lf">${LEAFI}</span></button>
-    <div class="sec"><h2>Your focus</h2><button data-go="safety">Edit ${ic('right', 14)}</button></div>
-    <div class="fc" role="group" aria-label="Your focus">${FOC.map(function (c) { return '<button aria-pressed="' + !!F[c[0]] + '" data-act="focus:' + c[0] + '"><span class="av"><img src="img/' + c[2] + '.webp" alt=""></span>' + c[1] + '</button>'; }).join('')}</div>
+  var R = [['cleanse', 'Cleanse', 'drop'], ['serum', 'Serum', 'flask'], ['moist', 'Moisturize', 'layers'], ['spf', 'SPF', 'sun'], ['night', 'Night care', 'moon']];
+  var done = S.rt || { cleanse: 1 };
+  var appt = S.booked ? `<button class="lv-card lv-row" data-go="appointments">${ic('video', 20)}<span style="flex:1"><b>${DOCS[S.doc].name}</b><br><small>${S.day} Oct · ${S.slot}</small></span>${ic('right', 18)}</button>` : '';
+  return `<div class="lv">
+    <div class="lv-top"><h1>Hello<br>Sarah! <span class="sp">✨</span></h1><div class="lv-ic"><button data-go="notifications" aria-label="Notifications">${ic('bell', 18)}</button><button class="av" data-tab="profile" aria-label="Profile"><img src="img/cn-dry.webp" alt=""></button></div></div>
+    <button class="lv-card lv-hero" data-go="history">
+      <small class="cap">Your shelf is safe today</small>
+      <div class="lv-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#ECEBDD" stroke-width="12"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke="#9DB46A" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="82 100" transform="rotate(-90 60 60)"/></svg><span><b>82%</b><small>/100</small><em>Good</em></span></div>
+      <div class="lv-ht"><small>Your products look</small><h2>Mostly safe<br>& calm</h2><p>1 product needs a second look.</p><span class="lv-bt">View details</span></div>
+    </button>
+    <button class="lv-card lv-prog" data-go="redflags"><div><small class="cap">Your check progress</small><b class="lvpc">5<small> checks</small></b><span class="bar"><i style="--w:72%"></i></span><p><b>Fragrance found</b><br>in 1 of 5 products</p></div><img src="img/home-face.webp" alt=""></button>
+    <div class="lv-card lv-rt"><div class="row between"><small class="cap">Today’s routine</small><button class="va" data-go="conflict">View all</button></div>
+      <div class="rt5">${R.map(function (r) { var on = !!done[r[0]]; return '<button aria-pressed="' + on + '" data-act="rt:' + r[0] + '"><i>' + (on ? ic('check', 18) : ic(r[2], 18)) + '</i>' + r[1] + '</button>'; }).join('')}</div></div>
     ${appt}
-    <div class="sec"><h2>Recent checks</h2><button data-tab="history">See all ${ic('right', 14)}</button></div>
-    <div class="rc">${CARDS.map(function (c, i) { return '<button data-go="' + c[5] + '" style="animation-delay:' + (.08 * i) + 's"><span class="im"><img ' + (c[1] ? 'class="ct" ' : '') + 'src="img/' + c[0] + '.webp" alt=""></span><b>' + c[2] + '</b><span class="sc"><em class="sco-' + c[4] + '">' + c[3] + '</em><span>' + ic('right', 14) + '</span></span></button>'; }).join('')}</div>
-    <button class="tip" data-go="conflict"><span class="ic2">${ic('layers', 20)}</span><span style="flex:1"><b>Check your whole shelf</b><span>Find clashes before they happen</span></span>${ic('right', 18)}</button>
+    <div class="lv-two"><button class="lv-mini am" data-act="startCheck"><small>${ic('sun', 14)} Morning care</small><b>Scan &amp; check</b><img src="img/nt-sq.webp" alt=""></button><button class="lv-mini pm" data-go="solution"><small>${ic('moon', 14)} Evening care</small><b>Safer swaps</b><img src="img/alt-barrier.webp" alt=""></button></div>
   </div>`;
 }});
+ACTS.rt = function (k) { S.rt = S.rt || { cleanse: 1 }; S.rt[k] = !S.rt[k]; render(false); };
 
 /* ================= CONCERN ================= */
 re('concern', { render: function () {
@@ -66,17 +89,20 @@ re('concern', { render: function () {
   </div><div class="stick">${btn('Continue' + (picked.length ? ' · ' + picked.length : ''), 'data-go="concernAI"')}</div>`;
 }});
 
-re('concernAI', { render: function () {
-  var picked = CONCERNS.filter(function (c) { return S.chips[c[0]]; });
-  return `${hdr({ step: 2 })}<div class="pad">
-    <div class="mini">${picked.map(function (c) { return '<img src="img/' + c[1] + '.webp" alt="' + c[0] + '">'; }).join('')}</div>
-    <h1 class="t1">Here’s what we understood.</h1>
-    <div class="card lk"><span style="align-self:flex-start">${src("ai")}</span>
-      ${[['Skin sensitivity', 'Most likely', 82], ['Reaction to one ingredient', 'Possible', 48], ['Something else', 'Less likely', 14]].map(function (r) { return '<div class="lk-r"><b>' + r[0] + '</b><em>' + r[1] + '</em><span class="bar"><i style="--w:' + r[2] + '%"></i></span></div>'; }).join('')}
+re('concernAI', { bleed: true, sb: 'light', render: function () {
+  var C = [['Redness', 'drop', 'raised', '+62%', 'l:6%;t:52%', 'x1:31%;y1:52%'], ['Dryness', 'sun', 'mild', '+28%', 'r:5%;t:36%', ''], ['Texture', 'layers', 'even', '-12%', 'l:6%;t:30%', ''], ['Sensitivity', 'alert', 'likely', '82%', 'r:5%;t:60%', '']];
+  var I = [['💧', 'Hydration', '64%', 'Fair'], ['🌹', 'Redness', '62%', 'Raised'], ['✨', 'Barrier', '48%', 'Weak'], ['🔬', 'Texture', '88%', 'Smooth'], ['🌿', 'Sensitive', '82%', 'Likely']];
+  var pos = [['6%', '30%', 'l'], ['6%', '52%', 'l'], ['5%', '36%', 'r'], ['5%', '60%', 'r']];
+  return `<div class="ana"><img class="ana-ph" src="img/ana-face.webp" alt="Close-up of a woman's face with redness on both cheeks">
+    <div class="ana-top"><button data-back aria-label="Back">${ic('left', 18)}</button><button aria-label="About this analysis" data-act="toast:${encodeURIComponent('AI reads your photo + chosen concerns. Not a diagnosis.')}">${ic('info', 18)}</button></div>
+    <h1>AI skin<br>analysis</h1>
+    ${[['Texture', 'Even', '-12%', 'layers', 'left:6%;top:31%', 'right'], ['Redness', 'Raised', '+62%', 'drop', 'left:6%;top:50%', 'right'], ['Dryness', 'Mild', '+28%', 'sun', 'right:5%;top:37%', 'left'], ['Sensitivity', 'Likely', '82%', 'alert', 'right:5%;top:56%', 'left']].map(function (c, i) {
+      return '<div class="co2 ' + c[5] + '" style="' + c[4] + ';animation-delay:' + (.3 + i * .15) + 's"><i>' + ic(c[3], 14) + '</i><span><b>' + c[0] + '</b>' + c[1] + ' ' + c[2] + '</span><em></em></div>'; }).join('')}
+    <div class="ana-card"><small class="cap">Insight cards</small>
+      <div class="ins5">${I.map(function (x, i) { return '<div style="animation-delay:' + (.6 + i * .08) + 's"><span>' + x[0] + '</span><b>' + x[1] + '</b><em>' + x[2] + '</em><small>' + x[3] + '</small></div>'; }).join('')}</div>
+      <p class="ana-n">${ic('sparkle', 13)}A signal, not a diagnosis</p>
+      <button class="ana-bt" data-go="add">Check a product for this skin</button>
     </div>
-    <div class="row" style="gap:10px;background:var(--crit-bg);color:var(--crit);border-radius:16px;padding:12px 14px">${ic('alert', 18)}<span class="small"><b>Swelling or breathing trouble?</b> Get help now.</span></div>
-    ${btn('Looks right · add product', 'data-go="add"')}
-    ${btn('Edit', 'data-back', 't')}
   </div>`;
 }});
 
@@ -227,3 +253,25 @@ re('solution', { render: function () {
 
 /* one theme only: drop the appearance screen */
 (function () { var i = ORDER.indexOf('appearance'); if (i > -1) ORDER.splice(i, 1); delete SCREENS.appearance; })();
+
+/* ================= PROFILE (Mara Vale clone) ================= */
+re('profile', { bleed: false, render: function () {
+  var T = [['mv-c0', 'Allergies', 'safety'], ['mv-c1', 'Routine', 'conflict'], ['mv-c2', 'My shelf', 'history'], ['mv-c3', 'Saved', 'solution']];
+  var SH = ['nt-sq', 'alt-barrier', 'alt-spf', 'ob-serum'];
+  var I = [['shield', 'Allergies', 'safety'], ['bell', 'Alerts', 'notifications'], ['lock', 'Privacy', 'privacy'], ['cal', 'Visits', 'appointments'], ['msg', 'Advisors', 'advisors']];
+  return `<div class="mv">
+    <div class="mv-hd"><span class="nm">Sarah Khan</span><nav><button aria-current="page">Profile</button><button data-tab="history">Checks</button><button data-go="trust">Trust</button></nav><button class="sr" data-go="subscription" aria-label="Settings">${ic('grid', 17)}</button></div>
+    <div class="mv-hero"><img src="img/mv-hero.webp" alt=""><span class="arch"></span><span class="ava"><img src="img/mv-ava.webp" alt="Sarah's profile photo"></span></div>
+    <div class="mv-b">
+      <h1>Sarah Khan</h1>
+      <p class="tag"><i></i><em>Sensitive skin, fragrance-free.</em><i></i></p>
+      <div class="mv-ic">${I.map(function (x) { return '<button data-go="' + x[2] + '" aria-label="' + x[1] + '">' + ic(x[0], 18) + '</button>'; }).join('')}</div>
+      <div class="mv-t">${T.map(function (t, i) { return '<button data-go="' + t[2] + '" style="animation-delay:' + (i * .06) + 's"><img src="img/' + t[0] + '.webp" alt=""><span>' + t[1] + '</span></button>'; }).join('')}</div>
+      <button class="mv-ban" data-go="score"><span class="tx"><span class="pl">New report</span><b>Your Monthly<br>Skin Report</b><span class="wb">${ic('file', 14)} View report</span></span><img src="img/mv-ban.webp" alt=""></button>
+      <div class="row between" style="margin-top:4px"><h2 class="mv-h2">My Shelf</h2><button class="mv-ar" data-tab="history" aria-label="See all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      <div class="mv-sh">${SH.map(function (x) { return '<span><img src="img/' + x + '.webp" alt=""></span>'; }).join('')}</div>
+      <div class="mv-nl">${ic('lock', 20)}<span>Privacy &amp; data controls</span><button data-go="privacy">Manage</button></div>
+      <div class="mv-ft"><b>DermaSafe</b><span><a data-go="methodology">Method</a> / <a data-go="trust">Trust</a> / <a data-go="accessibility">Text</a> / <a data-go="pilot">Pilot</a></span></div>
+    </div>
+  </div>`;
+}});
