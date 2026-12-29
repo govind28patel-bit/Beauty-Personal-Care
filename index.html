@@ -733,7 +733,7 @@ td:first-child{font-weight:600}
 </style>
 <section id="testing">
   <div class="w">
-    <p class="k">What real users did</p>
+    <p class="k">Testing</p>
     <div class="sp rv"><h2>Not tested with users yet. Here’s the plan.</h2><p class="lede">I won’t invent findings. The prototype was reviewed by faculty and audited against usability heuristics, but no one with a skin condition has used it. This is the test I’d run first, with success set before anyone sees it.</p></div>
     <div class="tests">
       <div class="nt rv"><b>0 of 0</b><p>sessions run so far. Planned: five moderated sessions with adults who have a diagnosed skin sensitivity, recruited through a partner dermatologist, thinking aloud on their own phone.</p></div>
@@ -1057,5 +1057,21 @@ if (!reduce && 'IntersectionObserver' in window) {
 @media (max-width:520px){.gp-back{padding:6px}.gp-back-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media print{.gp-back{display:none}}
 </style>
+<style id="fold-css">.xsec{border-block:1px solid var(--fl);background:var(--fb);color:var(--fc)}.xsec>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-block:30px!important}.xsec h2{margin:0!important;font-size:clamp(23px,2.3vw,32px)!important;line-height:1.15!important;text-align:left!important;max-width:none!important}.xsec-t{padding:0!important;min-height:0!important}.xsec p{margin:6px 0 0!important;font-size:16px;line-height:1.5;opacity:.78;max-width:62ch}.xsec .xsec-t{min-width:0;flex:1 1 300px}.xsec button,.xsec-all button{font-family:inherit!important;font-size:16px!important;font-weight:600!important;line-height:1!important;letter-spacing:0;color:inherit;cursor:pointer}.xsec button{min-height:46px;padding:0 24px;border-radius:999px;border:1.5px solid currentColor;background:none}.xsec button:hover{background:var(--fc);color:var(--fb);border-color:var(--fc)}.xsec button:focus-visible,.xsec-all button:focus-visible{outline:3px solid currentColor;outline-offset:3px}.xsec-all{margin:26px 0 0!important;font-size:16px}.xsec-all button{border:0;background:none;padding:10px 0;text-decoration:underline;text-underline-offset:4px}.xsecb[hidden]{display:none!important}@media print{.xsecb[hidden]{display:block!important}}</style><style>:root{--fb:var(--paper);--fc:var(--ink);--fl:var(--line)}</style>
+<script id="fold-js">
+/* Keeps the page short: longer sections stay closed until someone opens them. Nothing is removed. */
+(function(){var W="w",G=[["#approach", "#scope", "Research, business and users", "My approach, the studies I read, the business model, the persona and the scope."], ["#system", "#trust", "Design system and trust rules", "Colour, type, components, and how a warning earns belief."], ["#metrics", "#checklist", "Metrics, reflection and checklist", "One number per stage, what I learned, and the faculty checklist."]],B=[];function vh(){dispatchEvent(new Event('resize'));dispatchEvent(new Event('scroll'))}
+function set(b,on){b.box.hidden=!on;b.btn.setAttribute('aria-expanded',on);b.btn.firstChild.textContent=on?'Close':'Open';sync();requestAnimationFrame(vh)}
+var all;function sync(){if(all)all.textContent=B.every(function(b){return !b.box.hidden})?'Close the extra sections':'Open every section'}
+G.forEach(function(g,i){var R=function(s){var c=s[0],e=document.querySelector(/[<>]/.test(c)?s.slice(1):s);if(!e)return null;function sec(x,k){do{x=x[k]}while(x&&x.tagName!=='SECTION');return x}return c==='<'?sec(e,'previousElementSibling'):c==='>'?sec(e,'nextElementSibling'):e},a=R(g[0]),z=R(g[1]);if(!a||!z)return;
+var box=document.createElement('div');box.className='xsecb';box.id='fold-'+i;a.parentNode.insertBefore(box,a);var n=a;while(n){var x=n.nextSibling;box.appendChild(n);if(n===z)break;n=x}
+var h=document.createElement('div');h.className='xsec';h.innerHTML='<div class="'+W+'"><div class="xsec-t"><h2></h2><p></p></div><button type="button" aria-controls="fold-'+i+'"><span></span></button></div>';
+h.querySelector('h2').textContent=g[2];h.querySelector('p').textContent=g[3];var btn=h.querySelector('button');btn.setAttribute('aria-label','Open or close: '+g[2]);box.parentNode.insertBefore(h,box);
+var b={box:box,btn:btn};B.push(b);btn.addEventListener('click',function(){set(b,box.hidden)});box.hidden=true;btn.setAttribute('aria-expanded','false');btn.firstChild.textContent='Open'});
+var s=document.getElementById("short");if(s){var p=document.createElement('p');p.className='xsec-all';p.append('This page shows the short version. ');all=document.createElement('button');all.type='button';p.append(all);s.querySelector('.'+W.split(' ')[0]).append(p);all.addEventListener('click',function(){var on=B.some(function(b){return b.box.hidden});B.forEach(function(b){set(b,on)})});sync()}
+function reveal(id){var e=id&&document.getElementById(id),b=e&&B.find(function(b){return b.box.contains(e)&&b.box.hidden});if(b){set(b,true);return e}}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){var t=reveal(a.getAttribute('href').slice(1));if(t){e.preventDefault();setTimeout(function(){t.scrollIntoView()},60)}}},true);
+var t=reveal(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView()},200);vh()})();
+</script>
 </body>
 </html>
